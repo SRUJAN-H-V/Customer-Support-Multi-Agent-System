@@ -224,3 +224,5 @@ __marimo__/
 
 # ProductCare-AI generated files
 chroma_db/
+
+.crewai/
