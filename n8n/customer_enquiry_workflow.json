@@ -1,0 +1,110 @@
+{
+  "name": "ProductCare - Customer Enquiry Processing",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "productcare-enquiry",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8255cbde-ea5a-41dd-b87c-664b3eae5a1b",
+      "name": "Webhook",
+      "webhookId": "af8519ec-f7b5-430f-a111-cfb62caa08c3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/enquiries",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "customer_name",
+              "value": "={{ $json.body.customer_name }}"
+            },
+            {
+              "name": "customer_email",
+              "value": "={{ $json.body.customer_email }}"
+            },
+            {
+              "name": "query",
+              "value": "={{ $json.body.query }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 900000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4a104371-850d-42c8-b11b-7f436d08f5a3",
+      "name": "Process Customer Enquiry"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({\n  enquiry_id: $json.enquiry_id,\n  customer_name: $json.customer_name,\n  query: $json.query,\n  category: $json.category,\n  ai_status: $json.ai_status,\n  final_response: $json.final_response,\n  approval_status: $json.approval_status,\n  email_status: $json.email_status\n}) }}",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "3411b4e4-ec5c-4c70-936f-a3eca3b4030b",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Process Customer Enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Customer Enquiry": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e9b48344-708d-4c96-be2d-04c8d1c4b275",
+  "meta": {
+    "instanceId": "ee851eb6000471ab408debe0bc83397caaf7e91af55673b06325321189d5ac26"
+  },
+  "nodeGroups": [],
+  "id": "lyUWZ4yfpdPgnFZt",
+  "tags": []
+}

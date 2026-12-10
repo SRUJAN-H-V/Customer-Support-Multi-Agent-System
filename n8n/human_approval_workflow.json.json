@@ -1,0 +1,381 @@
+{
+  "name": "ProductCare - Human Approval and Email Delivery",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "productcare-approval",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "537373df-60b9-4af0-9a94-102a3a6eebc1",
+      "name": "Webhook",
+      "webhookId": "cb18e6f5-04c5-4d1f-9893-fec1de1d10ac"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://host.docker.internal:8000/enquiries/' + $json.body.enquiry_id + '/decision' }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "decision",
+              "value": "={{ $json.body.decision }}"
+            },
+            {
+              "name": "reviewer_name",
+              "value": "={{ $json.body.reviewer_name }}"
+            },
+            {
+              "name": "reviewer_comments",
+              "value": "={{ $json.body.reviewer_comments }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e8cb1203-fe7d-47e3-b5f9-2ea084d1058c",
+      "name": "Record Human Decision"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0b71a0a7-d82f-4973-a931-125a0f452e99",
+              "leftValue": "={{ $json.release_ready }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "00ea2caa-178e-4b7b-832d-3981d82a7fab",
+      "name": "Check Approval"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://host.docker.internal:8000/enquiries/' + $json.enquiry_id + '/email/claim' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "6b319bb4-cc02-427b-800d-aacbc49078e0",
+      "name": "Claim Email Delivery"
+    },
+    {
+      "parameters": {
+        "fromEmail": "srujanhv93@gmail.com",
+        "toEmail": "={{ $json.customer_email }}",
+        "subject": "={{ $('Claim Email Delivery').first().json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ 'Dear ' + $('Claim Email Delivery').first().json.customer_name + ',\\n\\nThank you for contacting ProductCare.\\n\\nYour enquiry:\\n' + $('Claim Email Delivery').first().json.query + '\\n\\nResponse:\\n' + $('Claim Email Delivery').first().json.final_response + '\\n\\nRegards,\\nProductCare Customer Support Team' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "8a89ec13-d73d-46d4-8956-6070ca08ab93",
+      "name": "Send Customer Email",
+      "webhookId": "32129e03-848a-4de5-ba66-3be032d27e9c",
+      "credentials": {
+        "smtp": {
+          "id": "bd3xHIEQTv9KemRz",
+          "name": "SMTP account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://host.docker.internal:8000/enquiries/' + $('Claim Email Delivery').first().json.enquiry_id + '/email/status' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"status\": \"SENT\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        -192
+      ],
+      "id": "9889cc22-4e6a-4a27-8330-e076d192f674",
+      "name": "Record Email Sent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://host.docker.internal:8000/enquiries/' + $('Claim Email Delivery').first().json.enquiry_id + '/email/status' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"status\": \"FAILED\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "f7a86f23-fde7-4905-9ec3-558f91f6ab31",
+      "name": "Record Email Failed"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1344,
+        -192
+      ],
+      "id": "b572965b-49bd-4b77-b222-d356b0a654d2",
+      "name": "Respond Email Sent"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "a8a31ff6-61e5-40ba-9664-cdb9c512e68c",
+      "name": "Respond Email Failed"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({\n  enquiry_id: $json.enquiry_id,\n  approval_status: $json.approval_status,\n  email_status: $json.enquiry.email_status,\n  message: 'Email not sent.'\n}) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        96
+      ],
+      "id": "6e622973-7e04-4af9-a4e2-16fa4c52d943",
+      "name": "Respond Rejected"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "productcare-email-retry",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        -224
+      ],
+      "id": "3d4d662c-9ee4-49b1-a827-d8da3a8786e4",
+      "name": "Retry Email Webhook",
+      "webhookId": "e8e0790c-bd56-41ef-951c-053c670b329f"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2026272f-3d1f-445a-aedf-9a37e15a831a",
+              "name": "enquiry_id",
+              "value": "={{ $json.body.enquiry_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        -240
+      ],
+      "id": "0fbb2af9-0c1a-4fcb-9336-688cc59724d0",
+      "name": "Extract Enquiry ID"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Record Human Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Human Decision": {
+      "main": [
+        [
+          {
+            "node": "Check Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Approval": {
+      "main": [
+        [
+          {
+            "node": "Claim Email Delivery",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Email Delivery": {
+      "main": [
+        [
+          {
+            "node": "Send Customer Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Customer Email": {
+      "main": [
+        [
+          {
+            "node": "Record Email Sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Email Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Email Sent": {
+      "main": [
+        [
+          {
+            "node": "Respond Email Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Email Failed": {
+      "main": [
+        [
+          {
+            "node": "Respond Email Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry Email Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Enquiry ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Enquiry ID": {
+      "main": [
+        [
+          {
+            "node": "Claim Email Delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ae4a4be5-74ac-488b-806e-66b2f6eea085",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ee851eb6000471ab408debe0bc83397caaf7e91af55673b06325321189d5ac26"
+  },
+  "nodeGroups": [],
+  "id": "fBQohWNRkEJGWJIf",
+  "tags": []
+}

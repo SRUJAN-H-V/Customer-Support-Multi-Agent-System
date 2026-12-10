@@ -226,3 +226,6 @@ __marimo__/
 chroma_db/
 
 .crewai/
+
+/database/*.db
+/database/*.db-*
