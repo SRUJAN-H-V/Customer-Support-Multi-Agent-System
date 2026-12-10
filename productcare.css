@@ -1,0 +1,455 @@
+
+/* ==========================================================
+   PRODUCTCARE AI - DESIGN SYSTEM
+   ========================================================== */
+
+:root {
+    --pc-navy: #13213b;
+    --pc-ink: #17243b;
+    --pc-muted: #64748b;
+    --pc-accent: #4f46e5;
+    --pc-border: #e2e8f0;
+}
+
+/* APPLICATION */
+
+[data-testid="stAppViewContainer"] {
+    background: #f6f8fc;
+    color: var(--pc-ink);
+}
+
+[data-testid="stHeader"] {
+    background: rgba(246, 248, 252, 0.94);
+}
+
+.block-container {
+    max-width: 1500px;
+    padding: 2.5rem 2.8rem 4rem;
+}
+
+/* ==========================================================
+   SIDEBAR
+   ========================================================== */
+
+[data-testid="stSidebar"] {
+    background: #13213b;
+    border-right: 1px solid #263650;
+}
+
+[data-testid="stSidebar"]
+[data-testid="stSidebarContent"] {
+    padding-top: 0.6rem;
+}
+
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] small,
+[data-testid="stSidebar"] strong {
+    color: #e2e8f0;
+}
+
+[data-testid="stSidebar"] button {
+    justify-content: flex-start;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #dce6f5;
+    padding: 0.65rem 0.85rem;
+    font-weight: 500;
+    border-radius: 9px;
+}
+
+[data-testid="stSidebar"] button p {
+    color: #dce6f5;
+}
+
+[data-testid="stSidebar"] button[kind="primary"] {
+    background: #354a91;
+    border-color: #6274c4;
+    color: white;
+    box-shadow: inset 3px 0 #a5b4fc;
+}
+
+[data-testid="stSidebar"] button:hover {
+    background: #283c60;
+    border-color: #52658a;
+}
+
+[data-testid="stSidebar"] hr {
+    border-color: #35445e;
+}
+
+/* BRANDING */
+
+.pc-brand,
+.pc-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0 24px;
+    color: white;
+}
+
+.pc-brand strong {
+    font-size: 1.1rem;
+    letter-spacing: -0.03em;
+    display: block;
+}
+
+.pc-brand small,
+.pc-profile small {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    color: #a9bad3 !important;
+}
+
+.pc-logo,
+.pc-avatar {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #4f46e5;
+    color: white;
+    flex-shrink: 0;
+}
+
+.pc-avatar {
+    background: #354a91;
+    font-weight: 700;
+}
+
+.pc-sidebar-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    color: #a7bad5;
+    margin: 12px 0 8px;
+}
+
+.pc-side-health {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: #d8e2f0;
+    margin: 8px 0;
+    align-items: center;
+}
+
+.pc-dot {
+    display: inline-block;
+    background: currentColor;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+    flex-shrink: 0;
+}
+
+.pc-profile {
+    margin: 10px 0;
+}
+
+.pc-profile strong {
+    font-size: 0.9rem;
+}
+
+/* ==========================================================
+   PAGE HEADER
+   ========================================================== */
+
+.pc-kicker {
+    font-size: 0.69rem;
+    letter-spacing: 0.13em;
+    font-weight: 750;
+    color: #6366f1;
+    margin-bottom: 8px;
+}
+
+.pc-title {
+    font-size: clamp(1.7rem, 3vw, 2.5rem) !important;
+    font-weight: 750 !important;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #13213b !important;
+}
+
+.pc-sub {
+    color: #64748b;
+    margin: 10px 0 20px;
+    font-size: 0.95rem;
+}
+
+/* ==========================================================
+   METRIC CARDS
+   ========================================================== */
+
+.pc-metric {
+    background: white;
+    border: 1px solid var(--pc-border);
+    border-radius: 16px;
+    padding: 20px;
+    min-height: 174px;
+    box-shadow: 0 3px 12px #17243b06;
+
+    transition:
+        box-shadow 0.18s,
+        transform 0.18s;
+}
+
+.pc-metric:hover {
+    box-shadow: 0 8px 22px #17243b10;
+    transform: translateY(-2px);
+}
+
+.pc-metric-icon {
+    display: grid;
+    place-items: center;
+    background: #eef0ff;
+    color: #4f46e5;
+    width: 39px;
+    height: 39px;
+    border-radius: 10px;
+    margin-bottom: 13px;
+}
+
+.pc-number {
+    font-size: 2.15rem;
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+    color: #13213b;
+    margin: 3px 0;
+}
+
+.pc-label {
+    font-size: 0.76rem;
+    font-weight: 650;
+    color: #475569;
+    margin-bottom: 6px;
+}
+
+.pc-muted {
+    font-size: 0.72rem;
+    color: #64748b;
+    line-height: 1.35;
+}
+
+/* ==========================================================
+   STREAMLIT CONTAINERS
+   ========================================================== */
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: 15px !important;
+    background: #ffffff;
+    border-color: var(--pc-border) !important;
+    box-shadow: 0 2px 10px #17243b05;
+}
+
+[data-testid="stForm"] {
+    border-color: var(--pc-border);
+    border-radius: 12px;
+}
+
+/* ==========================================================
+   BUTTONS
+   ========================================================== */
+
+.stButton button,
+.stFormSubmitButton button {
+    border-radius: 9px;
+    font-weight: 600;
+
+    transition:
+        background 0.15s,
+        border-color 0.15s,
+        box-shadow 0.15s;
+
+    min-height: 40px;
+}
+
+.stButton button:hover,
+.stFormSubmitButton button:hover {
+    box-shadow: 0 2px 8px #17243b13;
+}
+
+.stButton button[kind="primary"],
+.stFormSubmitButton button[kind="primary"] {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: #ffffff;
+}
+
+/* ==========================================================
+   ENQUIRY TABLE
+   ========================================================== */
+
+.pc-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--pc-border);
+    border-radius: 13px;
+    background: #ffffff;
+}
+
+.pc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    min-width: 690px;
+}
+
+.pc-table th {
+    text-align: left;
+    padding: 13px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.73rem;
+    white-space: nowrap;
+}
+
+.pc-table td {
+    padding: 14px 13px;
+    border-top: 1px solid #edf1f6;
+    color: #334155;
+    vertical-align: middle;
+}
+
+.pc-table tr:hover td {
+    background: #fafbff;
+}
+
+.pc-query {
+    max-width: 330px;
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   STATUS BADGES
+   ========================================================== */
+
+.pc-badge {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    border-radius: 20px;
+    font-weight: 650;
+    font-size: 0.72rem;
+    padding: 5px 9px;
+}
+
+.pc-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 9px;
+}
+
+/* ==========================================================
+   ENQUIRY DETAILS
+   ========================================================== */
+
+.pc-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #f8fafc;
+    border: 1px solid #e9eef5;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 0.87rem;
+    line-height: 1.65;
+    margin-bottom: 12px;
+    color: #17243b;
+}
+
+/* ==========================================================
+   AI PIPELINE AND EXECUTION TIMELINE
+   ========================================================== */
+
+.pc-step {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #edf1f5;
+    font-size: 0.85rem;
+    color: #334155;
+}
+
+.pc-step span {
+    background: #eef0ff;
+    color: #4f46e5;
+    border-radius: 8px;
+    padding: 8px;
+    font-weight: 700;
+    font-size: 0.75rem;
+}
+
+.pc-step small {
+    display: block;
+    color: #64748b;
+    font-size: 0.75rem;
+    margin-top: 3px;
+}
+
+/* ==========================================================
+   EMPTY STATES
+   ========================================================== */
+
+.pc-empty {
+    text-align: center;
+    padding: 32px 15px;
+    color: #64748b;
+    background: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 13px;
+}
+
+.pc-empty h3 {
+    font-size: 1rem;
+    color: #334155;
+    margin: 8px;
+}
+
+.pc-empty p {
+    font-size: 0.83rem;
+}
+
+/* ==========================================================
+   SYSTEM MONITORING
+   ========================================================== */
+
+.pc-health {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 12px 0;
+}
+
+/* ==========================================================
+   RESPONSIVE DESIGN
+   ========================================================== */
+
+@media (max-width: 900px) {
+
+    .block-container {
+        padding: 2rem 1rem;
+    }
+
+    .pc-metric {
+        padding: 14px;
+        min-height: 145px;
+    }
+
+    .pc-number {
+        font-size: 1.7rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        transition: none !important;
+    }
+}
