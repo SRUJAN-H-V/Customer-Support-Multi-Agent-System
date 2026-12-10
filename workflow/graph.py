@@ -6,6 +6,7 @@ from workflow.nodes import (
     classify_node,
     retrieve_node,
     support_node,
+    a2a_node,
     review_node,
     validate_node,
     pass_node,
@@ -29,6 +30,9 @@ def build_graph():
     graph.add_node("classifier", classify_node)
     graph.add_node("retrieval", retrieve_node)
     graph.add_node("support", support_node)
+
+    graph.add_node("a2a", a2a_node)
+
     graph.add_node("reviewer", review_node)
     graph.add_node("validation", validate_node)
     graph.add_node("pass", pass_node)
@@ -38,7 +42,10 @@ def build_graph():
     graph.add_edge(START, "classifier")
     graph.add_edge("classifier", "retrieval")
     graph.add_edge("retrieval", "support")
-    graph.add_edge("support", "reviewer")
+
+    graph.add_edge("support", "a2a")
+    graph.add_edge("a2a", "reviewer")
+
     graph.add_edge("reviewer", "validation")
 
     graph.add_conditional_edges(

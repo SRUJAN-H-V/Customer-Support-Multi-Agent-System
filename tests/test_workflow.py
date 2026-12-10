@@ -41,6 +41,13 @@ def main():
 
             print("\nSUPPORT SPECIALIST DRAFT")
             print(result["draft_response"])
+            print("\nA2A POLICY SPECIALIST")
+
+            print(json.dumps(
+                result.get("a2a_analysis", {}),
+                indent=4,
+                ensure_ascii=False
+            ))
 
             print("\nPOLICY REVIEW")
 

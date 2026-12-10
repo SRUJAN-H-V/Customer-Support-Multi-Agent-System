@@ -13,6 +13,9 @@ class SupportState(TypedDict, total=False):
 
     draft_response: str
 
+    a2a_analysis: dict
+    a2a_status: str
+
     review: dict
 
     conflicts: list[str]
