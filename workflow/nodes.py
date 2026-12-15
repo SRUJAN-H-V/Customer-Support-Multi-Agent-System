@@ -61,7 +61,7 @@ def run_agent(agent, task, inputs):
 
 def classify_node(state: SupportState):
 
-    path = record_step(state, "Query Classifier")
+    path = record_step(state, "Triage Agent")
 
     agent = create_classifier()
     task = create_classification_task(agent)
@@ -74,24 +74,60 @@ def classify_node(state: SupportState):
         }
     )
 
-    classification = result.raw
+    if result.pydantic is None:
 
-    match = re.search(
-        r"^\s*(?:Category:\s*)?"
-        r"(PRODUCT|BILLING|REFUND|SUPPORT|UNKNOWN)\b",
-        classification,
-        re.IGNORECASE | re.MULTILINE
-    )
+        triage = {
+            "category": "UNKNOWN",
+            "product": "UNKNOWN",
+            "issue_type": "UNKNOWN",
+            "severity": "UNKNOWN",
+            "symptoms": [],
+            "warranty_requested": False,
+            "replacement_requested": False,
+            "reason": "Invalid structured triage output."
+        }
 
-    category = (
-        match.group(1).upper()
-        if match
-        else "UNKNOWN"
-    )
+    else:
+
+        triage = result.pydantic.model_dump()
+
+    query = state["query"].lower()
+
+    # Normalize unsupported enquiries
+    if triage["category"] == "UNKNOWN":
+
+        triage["product"] = "UNKNOWN"
+        triage["issue_type"] = "UNKNOWN"
+        triage["severity"] = "UNKNOWN"
+
+    # Normalize administrative enquiries
+    elif triage["category"] in ["BILLING", "REFUND"]:
+
+        if not any(
+            term in query
+            for term in ["pc-100", "pc100", "headphone"]
+        ):
+            triage["product"] = "NOT_SPECIFIED"
+
+        triage["severity"] = "LOW"
+        triage["symptoms"] = []
+
+    # Normalize general instructional enquiries
+    elif (
+        triage["category"] in ["PRODUCT", "SUPPORT"]
+        and not triage["symptoms"]
+        and triage["issue_type"] in [
+            "CONNECTIVITY",
+            "GENERAL_PRODUCT"
+        ]
+    ):
+
+        triage["severity"] = "LOW"
 
     return {
-        "category": category,
-        "classification": classification,
+        "category": triage["category"],
+        "classification": result.raw,
+        "triage": triage,
         "execution_path": path
     }
 
