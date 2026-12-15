@@ -25,6 +25,20 @@ def main():
 
             result = run_workflow(query)
 
+            print("\nTRIAGE RESULT")
+            print(json.dumps(
+                result.get("triage", {}),
+                indent=4,
+                ensure_ascii=False
+            ))
+
+            print("\nDIAGNOSTIC REPORT")
+            print(json.dumps(
+                result.get("diagnosis", {}),
+                indent=4,
+                ensure_ascii=False
+            ))
+
             print("\nCATEGORY")
             print(result["category"])
 

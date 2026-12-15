@@ -21,7 +21,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:8000/enquiries",
+        "url": "http://api:8000/enquiries",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [

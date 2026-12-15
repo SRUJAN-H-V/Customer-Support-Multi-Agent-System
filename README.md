@@ -1,419 +1,290 @@
+# ProductCare AI
 
-# ProductCare-AI – Customer Support Multi-Agent System
+### Multi-Agent Product Support and Troubleshooting Assistant
 
-A multi-agent customer support and escalation system using CrewAI, LangGraph, Retrieval-Augmented Generation (RAG), A2A Protocol, and n8n.
-
-## Overview
-
-ProductCare-AI automates customer enquiry processing by combining multiple AI agents, document-based knowledge retrieval, independent policy verification, and human approval.
-
-The system generates evidence-based responses, detects conflicting policies, and escalates unreliable answers for supervisor review. Customer emails are sent only after human approval.
+ProductCare AI is an intelligent customer support application that diagnoses product issues, retrieves relevant knowledge from company documents, generates troubleshooting instructions, verifies policy compliance and escalates uncertain cases for human review.
 
 ## Features
 
 - Multi-agent collaboration using CrewAI.
-- Customer enquiry classification.
-- Document-based RAG using ChromaDB.
-- Source and page-level citations.
-- Conditional workflow orchestration using LangGraph.
-- Independent specialist communication using A2A Protocol.
-- Policy conflict detection.
-- Evidence and citation validation.
-- Human-in-the-loop approval and rejection.
-- Persistent enquiry storage using SQLite.
-- REST API using FastAPI.
-- Automated customer enquiry processing using n8n.
-- SMTP-based email delivery.
-- Failed email retry mechanism.
-- Duplicate email delivery protection.
-- Safe escalation when the A2A specialist is unavailable.
+- Workflow orchestration using LangGraph.
+- Structured product triage and troubleshooting reports.
+- Retrieval-Augmented Generation (RAG) with document citations.
+- Independent policy specialist using the A2A protocol.
+- Warranty assessment and inspection recommendations.
+- Detection and correction of unsupported replacement promises.
+- Conflicting policy detection and escalation.
+- Human approval before email delivery.
+- Automated email delivery using n8n.
+- Interactive Streamlit dashboard.
+- Persistent SQLite and ChromaDB storage.
+- Docker Compose deployment.
 
 ## Technology Stack
 
-| Technology | Purpose |
+| Component | Technology |
 |---|---|
-| Python 3.11 | Application development |
-| CrewAI | Multi-agent collaboration |
-| LangGraph | Workflow orchestration |
-| Ollama | Local LLM execution |
-| Gemma3:4b | Language model |
-| nomic-embed-text | Document embeddings |
-| ChromaDB | Vector database |
-| PyPDF | PDF document processing |
-| A2A SDK | Agent-to-agent communication |
-| FastAPI | REST API |
-| SQLite | Persistent storage |
-| n8n | Workflow automation |
-| Docker | Running n8n |
-| SMTP | Email delivery |
+| Programming language | Python 3.11 |
+| Agent framework | CrewAI |
+| Workflow orchestration | LangGraph |
+| LLM provider | Groq |
+| LLM model | openai/gpt-oss-120b |
+| Embedding model | nomic-embed-text |
+| Embedding provider | Ollama |
+| Vector database | ChromaDB |
+| Database | SQLite |
+| Backend | FastAPI |
+| Frontend | Streamlit |
+| Agent communication | A2A |
+| Automation | n8n |
+| Deployment | Docker Compose |
 
-## AI Agents
+## Agent Responsibilities
 
-### 1. Query Classifier
+### 1. Triage Agent
 
-Classifies incoming customer enquiries into categories such as:
+Identifies the product, support category, issue type, severity, reported symptoms and warranty or replacement requests.
 
-- Product
-- Billing
-- Refund
-- Support
+### 2. Troubleshooting Agent
 
-### 2. Support Specialist
-
-Retrieves relevant information from the knowledge base and generates customer responses with document citations.
+Uses retrieved document evidence to generate structured diagnostic reports, troubleshooting steps, warranty assessments and customer response drafts.
 
 ### 3. Policy Reviewer
 
-Reviews generated responses for policy compliance, conflicting information, unsupported claims, and missing evidence.
+Reviews generated responses, identifies unsupported claims, checks policy compliance and recommends correction or escalation.
 
-### Independent A2A Policy Specialist
+### 4. Independent A2A Policy Specialist
 
-Runs as a separate service and communicates with the primary application through the A2A Protocol.
+Operates as a separate service and independently evaluates the proposed response using the supplied document evidence.
 
-Provides independent policy analysis and recommends escalation when necessary.
+## System Workflow
 
-## System Architecture
-
-The architecture diagram is available in:
-
-[System Architecture](diagrams/architecture.md)
-
-## Workflow
-
-1. Customer submits an enquiry through n8n.
-2. FastAPI receives the enquiry.
-3. LangGraph initiates the AI workflow.
-4. Query Classifier identifies the enquiry category.
-5. RAG retrieves relevant document passages.
-6. Support Specialist generates a draft response.
-7. Independent A2A specialist performs policy analysis.
-8. Policy Reviewer evaluates the response.
-9. Evidence validation checks citations and conflicts.
-10. The response is validated or escalated.
-11. The enquiry is stored in SQLite.
-12. A human supervisor approves or rejects the response.
-13. Approved responses are delivered through email.
-14. Rejected responses are not emailed.
+1. The customer submits an enquiry through Streamlit.
+2. n8n forwards the enquiry to FastAPI.
+3. LangGraph initiates the multi-agent workflow.
+4. The Triage Agent identifies the issue.
+5. RAG retrieves relevant knowledge from ChromaDB.
+6. The Troubleshooting Agent generates a diagnostic report.
+7. The independent A2A specialist performs policy analysis.
+8. The Policy Reviewer evaluates the draft response.
+9. Deterministic validation checks citations and unsupported commitments.
+10. The workflow prepares a validated response or escalates the enquiry.
+11. A human supervisor approves or rejects the prepared response.
+12. Approved responses are delivered through n8n email automation.
 
 ## Knowledge Base
 
-The system uses the following demonstration documents:
+The application uses fictional company documents for academic demonstration.
 
-| Document | Description |
-|---|---|
-| product_manual.pdf | Product instructions and troubleshooting |
-| customer_faq.pdf | Frequently asked customer questions |
-| refund_policy.pdf | Refund conditions and procedures |
-| billing_policy.pdf | Payment and billing guidelines |
+- product_manual.pdf
+- customer_faq.pdf
+- refund_policy.pdf
+- billing_policy.pdf
+- warranty_policy.pdf
+- troubleshooting_guide.pdf
 
-The documents intentionally contain conflicting refund periods to demonstrate policy conflict detection and human escalation.
+Retrieved passages include document filenames and page references.
 
 ## Project Structure
 
-```text
+```
 Customer-Support-Multi-Agent-System/
 ├── agents/
 ├── a2a_service/
 ├── api/
 ├── database/
-├── documents/
-├── rag/
-├── workflow/
-├── tests/
-├── n8n/
-│   ├── customer_enquiry_workflow.json
-│   └── human_approval_workflow.json
 ├── diagrams/
-│   └── architecture.md
+├── documents/
 ├── evidence/
-│   └── test_results.md
+├── n8n/
+├── rag/
+├── tests/
+├── workflow/
+├── app.py
+├── productcare.css
+├── requirements.txt
 ├── .env.example
 ├── .gitignore
-├── requirements.txt
+├── .dockerignore
+├── Dockerfile
+├── docker-compose.yml
 └── README.md
 ```
 
-## Installation
+## Installation and Deployment
+
+### Prerequisites
+
+- Git
+- Docker Desktop with Docker Compose
+- Ollama
+- Groq API key
+- Internet connection
+- SMTP credentials for email delivery
 
 ### 1. Clone the repository
 
-```powershell
+```bash
 git clone https://github.com/SRUJAN-H-V/Customer-Support-Multi-Agent-System.git
 cd Customer-Support-Multi-Agent-System
 ```
 
-### 2. Create a virtual environment
+### 2. Configure environment variables
 
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
-
-```powershell
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-### 4. Install Ollama models
-
-Install Ollama and download the required models:
-
-```powershell
-ollama pull gemma3:4b
-ollama pull nomic-embed-text
-```
-
-Verify the installed models:
-
-```powershell
-ollama list
-```
-
-### 5. Configure environment variables
+On Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Configure the environment variables according to the local setup.
+Open `.env` and configure:
 
-Example configuration:
-
-```env
-OLLAMA_BASE_URL=http://localhost:11434
-OLLAMA_MODEL=gemma3:4b
-EMBEDDING_MODEL=nomic-embed-text
-CHROMA_DB_PATH=./chroma_db
-DOCUMENTS_PATH=./documents
-
-A2A_HOST=127.0.0.1
-A2A_PORT=8001
-
-APP_HOST=127.0.0.1
-APP_PORT=8000
-DATABASE_PATH=./database/productcare.db
+```ini
+LLM_PROVIDER=groq
+GROQ_API_KEY=your_api_key
+GROQ_MODEL=openai/gpt-oss-120b
 ```
 
-## Running the Application
+Never commit actual API keys to the repository.
 
-Ensure Ollama is running before starting the application.
+### 3. Prepare Ollama
 
-### Terminal 1 – A2A Specialist Server
+Install and start Ollama.
 
-```powershell
-.venv\Scripts\Activate.ps1
-python -X utf8 -m a2a_service.server
+Download the embedding model:
+
+```bash
+ollama pull nomic-embed-text
 ```
 
-Agent Card:
+Ollama is used for document embeddings. Groq performs LLM inference.
 
-http://127.0.0.1:8001/.well-known/agent-card.json
+### 4. Build the Docker image
 
-### Terminal 2 – FastAPI Backend
-
-```powershell
-.venv\Scripts\Activate.ps1
-python -X utf8 -m api.main
+```bash
+docker compose config --quiet
+docker compose build
 ```
 
-API documentation:
+### 5. Verify Ollama connectivity
 
-http://127.0.0.1:8000/docs
-
-Health endpoint:
-
-http://127.0.0.1:8000/health
-
-### Terminal 3 – n8n
-
-Install Docker Desktop and start the n8n container.
-
-For an existing container named n8n:
-
-```powershell
-docker start n8n
+```bash
+docker compose run --rm --no-deps api curl -f http://host.docker.internal:11434/api/tags
 ```
 
-For a fresh n8n installation:
+### 6. Initialize the knowledge base
 
-```powershell
-docker volume create n8n_data
-
-docker run -d --name n8n -p 127.0.0.1:5678:5678 -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n
+```bash
+docker compose run --rm --no-deps api python -m rag.retriever
 ```
 
-Open:
+### 7. Start the application
 
-http://localhost:5678
-
-Import both workflow JSON files from the n8n directory.
-
-Configure the SMTP credentials separately using a valid email account.
-
-The imported workflows use host.docker.internal to communicate with the FastAPI application running on the host machine.
-
-## n8n Workflows
-
-### Workflow 1 – Customer Enquiry Processing
-
-- Receives customer enquiries through a webhook.
-- Calls the FastAPI backend.
-- Executes the LangGraph AI workflow.
-- Returns the generated response and enquiry ID.
-- Stores the enquiry for human approval.
-
-Test webhook:
-
-```text
-POST /webhook-test/productcare-enquiry
+```bash
+docker compose up -d
+docker compose ps
 ```
 
-### Workflow 2 – Human Approval and Email Delivery
+### 8. Configure n8n
 
-- Receives the supervisor's decision.
-- Records approval or rejection.
-- Checks whether email delivery is permitted.
-- Sends approved responses through SMTP.
-- Records email delivery status.
-- Prevents email delivery for rejected enquiries.
-- Supports retrying failed email deliveries.
+Open http://localhost:5679 and create an owner account.
 
-Test webhooks:
+Import the following workflow files:
 
-```text
-POST /webhook-test/productcare-approval
-POST /webhook-test/productcare-email-retry
-```
+- n8n/customer_enquiry_workflow.json
+- n8n/human_approval_workflow.json
 
-Click Execute Workflow in n8n before calling a test webhook.
+Configure SMTP credentials in the Send Customer Email node.
 
-## API Endpoints
+For Gmail SMTP, use smtp.gmail.com, port 465, SSL/TLS and a valid Google App Password.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | /health | Application health check |
-| POST | /enquiries | Process customer enquiry |
-| GET | /enquiries | Retrieve stored enquiries |
-| GET | /enquiries/pending | Retrieve pending enquiries |
-| GET | /enquiries/{id} | Retrieve individual enquiry |
-| POST | /enquiries/{id}/decision | Record supervisor decision |
-| POST | /enquiries/{id}/email/claim | Claim eligible email delivery |
-| POST | /enquiries/{id}/email/status | Update email status |
+Publish both workflows.
 
-## Testing
+### 9. Access the application
 
-Run the individual component tests from the project root.
-
-### RAG Retrieval
-
-```powershell
-python -m tests.test_rag
-```
-
-### CrewAI Agents
-
-```powershell
-python -X utf8 -m tests.test_agents
-```
-
-### A2A Communication
-
-```powershell
-python -X utf8 -m tests.test_a2a
-```
-
-### LangGraph Workflow
-
-```powershell
-python -X utf8 -m tests.test_workflow
-```
-
-### Database Operations
-
-```powershell
-python -m tests.test_database
-```
-
-## Example Test Cases
-
-| Customer Enquiry | Expected Behaviour |
+| Service | URL |
 |---|---|
-| How can I get a copy of my invoice? | Validated response |
-| How do I pair my Bluetooth headphones? | Evidence-based support response |
-| What is the refund period? | Escalation due to conflicting policies |
-| How do I repair my refrigerator? | Escalation due to insufficient evidence |
-| A2A server unavailable | Safe escalation |
-| Human supervisor approves | Email delivery permitted |
-| Human supervisor rejects | Email not sent |
-| SMTP delivery fails | Failure recorded and retry permitted |
+| ProductCare dashboard | http://localhost:8501 |
+| FastAPI documentation | http://localhost:8000/docs |
+| A2A Agent Card | http://localhost:8001/.well-known/agent-card.json |
+| n8n | http://localhost:5679 |
 
-Detailed test results are available in:
+## Example Demonstrations
 
-[Test Results](evidence/test_results.md)
+### Normal troubleshooting
 
-## Human-in-the-Loop Approval
+Customer enquiry:
 
-Every customer enquiry requires a supervisor decision before email delivery.
+> How do I pair my PC-100 wireless headphones with my phone?
 
-Approval states:
+The system retrieves relevant pairing instructions and prepares a response for supervisor approval.
 
-- PENDING
-- APPROVED
-- REJECTED
+### Unsupported replacement promise
 
-Email states:
+Customer enquiry:
 
-- NOT_SENT
-- SENDING
-- SENT
-- FAILED
+> My PC-100 headphones stopped working after I accidentally dropped them. Can I get a free replacement?
 
-The database enforces approval and delivery eligibility before an email can be sent.
+A controlled test injects an unsupported free replacement promise. The Policy Reviewer identifies the violation and corrects the response using warranty evidence.
 
-## Error Handling
+### Conflicting policies
 
-The application handles:
+Customer enquiry:
 
-- Missing knowledge base evidence.
-- Conflicting policy documents.
-- Invalid document citations.
-- Unavailable A2A services.
-- Human rejection.
-- SMTP failures.
-- Duplicate approval attempts.
-- Duplicate email delivery attempts.
+> What is the refund period?
 
-## Security
+The system detects conflicting refund periods in the knowledge base and recommends supervisor review.
 
-- Environment variables are stored separately in the .env file.
-- SMTP credentials are configured inside n8n.
-- Local databases and generated files are excluded from Git.
-- Sensitive credentials must not be committed to the repository.
+### Insufficient knowledge
 
-## Limitations
+Customer enquiry:
 
-- The system uses demonstration customer support documents.
-- Local LLM performance depends on available hardware.
-- LLM responses may occasionally contain inaccuracies.
-- Citation validation does not guarantee complete semantic accuracy.
-- Authentication and production-grade access control are not implemented.
-- SMTP acceptance does not guarantee inbox placement.
-- The application is intended for local academic demonstration.
+> How do I repair my refrigerator?
 
-## Future Enhancements
+The system is designed to escalate unsupported product enquiries rather than invent a solution.
 
-- Customer-facing web interface.
-- Supervisor approval dashboard.
-- Authentication and role-based access control.
-- Integration with real customer support platforms.
-- Production deployment and monitoring.
+## Automated Testing
+
+With the local Python environment and dependencies installed:
+
+```bash
+python -m tests.test_database
+python -m tests.test_replacement_validation
+```
+
+For interactive workflow testing, start Ollama and the A2A service and configure the LLM provider:
+
+```bash
+python -m tests.test_workflow
+```
+
+The project includes tests for database operations, approval handling, replacement commitment detection and citation validation.
+
+## Stopping the Application
+
+```bash
+docker compose down
+```
+
+Persistent Docker volumes preserve enquiries, embeddings and n8n configuration.
+
+To restart the application:
+
+```bash
+docker compose up -d
+```
+
+## Security and Limitations
+
+- API keys are stored in an ignored environment file.
+- SMTP credentials are configured separately in n8n.
+- Customer responses require human approval before delivery.
+- Rule-based validation detects common unsupported replacement commitments but cannot detect every possible wording.
+- AI-generated diagnostic reports require review.
+- Groq inference requires internet connectivity and is subject to API limits.
+- The application uses fictional product documentation and is intended for academic demonstration.
+- The Docker services are exposed locally and are not intended for unrestricted public deployment.
 
 ## Conclusion
 
-ProductCare-AI demonstrates how multi-agent collaboration, RAG, A2A communication, workflow orchestration, deterministic validation, human approval, and automation can be combined to create a reliable customer support system.
-
-## Academic Project
-
-Developed as part of the Agentic AI coursework on Multi-Agent Systems with Retrieval-Augmented Generation.
+ProductCare AI demonstrates how multi-agent collaboration, retrieval-augmented generation, independent policy verification, human oversight and workflow automation can be combined into a deployable customer support and troubleshooting application.

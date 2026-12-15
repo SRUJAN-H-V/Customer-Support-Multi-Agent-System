@@ -1,3 +1,4 @@
+
 from typing import TypedDict
 
 
@@ -7,6 +8,9 @@ class SupportState(TypedDict, total=False):
 
     category: str
     classification: str
+
+    triage: dict
+    diagnosis: dict
 
     evidence: str
     sources: list[str]

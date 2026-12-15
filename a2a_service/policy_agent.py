@@ -60,35 +60,80 @@ Return only a JSON object with these fields:
 Do not approve or send customer responses.
 """
 
-        response = httpx.post(
-            os.getenv(
-                "OLLAMA_BASE_URL",
-                "http://localhost:11434"
-            ).rstrip("/") + "/api/chat",
-            json={
-                "model": os.getenv(
-                    "OLLAMA_MODEL",
-                    "gemma3:4b"
-                ),
-                "stream": False,
-                "format": "json",
-                "messages": [
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ],
-                "options": {
+        provider = os.getenv(
+            "LLM_PROVIDER", "groq"
+        ).lower()
+
+        if provider == "groq":
+
+            api_key = os.getenv("GROQ_API_KEY")
+
+            if not api_key:
+                raise RuntimeError("GROQ_API_KEY is missing.")
+
+            response = httpx.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json"
+                },
+                json={
+                    "model": os.getenv(
+                        "GROQ_MODEL",
+                        "openai/gpt-oss-20b"
+                    ),
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": prompt
+                        }
+                    ],
                     "temperature": 0.1,
-                    "num_predict": 768
-                }
-            },
-            timeout=180
-        )
+                    "max_completion_tokens": 4096,
+                    "reasoning_effort": "low",
+                    "response_format": {
+                        "type": "json_object"
+                    },
+                    "stream": False
+                },
+                timeout=120
+            )
 
-        response.raise_for_status()
+            response.raise_for_status()
 
-        content = response.json()["message"]["content"]
+            content = response.json()["choices"][0]["message"]["content"]
+
+        else:
+
+            response = httpx.post(
+                os.getenv(
+                    "OLLAMA_BASE_URL",
+                    "http://localhost:11434"
+                ).rstrip("/") + "/api/chat",
+                json={
+                    "model": os.getenv(
+                        "OLLAMA_MODEL",
+                        "gemma3:4b"
+                    ),
+                    "stream": False,
+                    "format": "json",
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": prompt
+                        }
+                    ],
+                    "options": {
+                        "temperature": 0.1,
+                        "num_predict": 768
+                    }
+                },
+                timeout=180
+            )
+
+            response.raise_for_status()
+
+            content = response.json()["message"]["content"]
 
         result = json.loads(content)
 
