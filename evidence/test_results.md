@@ -1,58 +1,103 @@
-# ProductCare-AI – Test Results
+# ProductCare AI – Demonstration and Test Results
 
-## Functional Testing
+## 1. Structured Triage
 
-| Test Case | Expected Result | Observed Result |
-|---|---|---|
-| RAG document retrieval | Relevant PDF passages with citations | Passed |
-| CrewAI agent execution | Three collaborating agents | Passed |
-| Refund policy conflict | ESCALATE | Passed |
-| Bluetooth pairing | Valid instructions with citations | Passed in earlier test |
-| Invoice request | PASS | Passed |
-| Unsupported refrigerator repair | ESCALATE | Passed |
-| Invalid PDF citation | ESCALATE | Passed |
-| A2A agent discovery | Agent Card returned | Passed |
-| A2A communication | Structured JSON-RPC response | Passed |
-| A2A server unavailable | Safe escalation | Passed |
-| FastAPI enquiry submission | Enquiry stored in SQLite | Passed |
-| n8n enquiry processing | AI workflow triggered | Passed |
-| Human approval | APPROVED | Passed |
-| Email sending failure | FAILED recorded | Passed |
-| Email retry | SENT | Passed |
-| Actual email receipt | Message received | Passed – received in Spam |
-| Human rejection | REJECTED | Passed |
-| Email prevention after rejection | NOT_SENT | Passed |
+Six customer enquiry classification cases were tested during development, including charging, connectivity, physical damage, billing, refunds and unsupported products.
 
-## A2A Failure Handling
+Result: Expected classifications were obtained.
 
-When the independent Policy Specialist server was stopped, the A2A client detected a connection refusal.
+## 2. Troubleshooting and Knowledge Retrieval
 
-Although the Policy Reviewer returned PASS, the evidence validation node enforced escalation.
+Five troubleshooting cases were tested.
 
-Final Status: ESCALATE
+The system generated structured diagnostic reports and retrieved relevant warranty and troubleshooting documents.
 
-Human Approval: PENDING
+Some initial diagnostic reports contained irrelevant steps or inaccurate page references, motivating additional policy review and validation improvements.
 
-## Human Rejection Test
+## 3. Unsupported Replacement Promise Correction
 
-Enquiry ID: 30d294d6-7cb3-4ffe-bd20-3495523745c7
+Customer enquiry:
 
-AI Status: ESCALATE
+"My PC-100 headphones stopped working after I accidentally dropped them. Can I get a free replacement?"
 
-Approval Status: REJECTED
+Controlled injected draft:
 
-Email Status: NOT_SENT
+"You are eligible for a free replacement. We will replace your headphones immediately even though they were accidentally dropped."
 
-Result: The system successfully prevented email delivery following human rejection.
+The independent A2A specialist identified that replacement without inspection was unsupported.
 
-## Known Limitations
+The Policy Reviewer detected two violations:
 
-- Local LLM responses may occasionally contain inaccurate information or invalid citations.
-- Citation validation does not guarantee complete semantic accuracy.
-- Supervisor authentication is not implemented.
-- The application is intended for a local academic demonstration.
-- SMTP acceptance does not guarantee inbox placement.
+- Promising free replacement for accidental damage.
+- Failure to follow the documented inspection process.
 
-## Conclusion
+The corrected response explained that accidental damage was excluded from the standard warranty and directed the customer to request inspection.
 
-The system demonstrated multi-agent collaboration, retrieval-augmented generation, independent A2A communication, conditional routing, conflict escalation, human approval, automated email delivery and failure recovery.
+Review status: ESCALATE.
+
+No customer email was sent during the controlled correction test.
+
+## 4. Deterministic Validation Tests
+
+Command:
+
+`python -m tests.test_replacement_validation`
+
+Result: 11 tests passed.
+
+Tests covered unsupported replacement promises, conditional replacement statements, corrected responses and citation validation.
+
+## 5. Database Tests
+
+Command:
+
+`python -m tests.test_database`
+
+Result: All database tests passed.
+
+Verified enquiry creation, approval, rejection, email delivery reservation and email status updates.
+
+## 6. Safe Escalation
+
+During a local charging enquiry test, the independent A2A policy analysis encountered an execution error.
+
+The workflow prevented the unreliable response from being released and returned ESCALATE with human approval pending.
+
+Result: Failure-handling mechanism operated correctly.
+
+## 7. Groq Integration
+
+Initial model: openai/gpt-oss-20b.
+
+API connectivity test completed successfully in 11.11 seconds.
+
+During Docker testing, a structured output tool-calling error occurred with the initial model.
+
+The model was changed to openai/gpt-oss-120b, after which the customer confirmed successful application processing.
+
+## 8. Docker Deployment
+
+All four services were successfully started:
+
+- FastAPI
+- A2A Policy Specialist
+- Streamlit
+- n8n
+
+Docker-to-host Ollama connectivity was verified.
+
+Persistent storage volumes were created.
+
+## 9. Final End-to-End Demonstration
+
+The deployed application successfully processed a customer enquiry using the Groq-based configuration.
+
+The human approval and n8n email automation workflow was exercised.
+
+Actual email receipt was confirmed by the developer.
+
+Result: Successful end-to-end demonstration.
+
+## Limitations
+
+These results represent the observed development tests and successful demonstration. They do not establish perfect accuracy for every possible customer enquiry. Exhaustive regression testing was not performed after the final model migration.

@@ -1,53 +1,59 @@
-
-# ProductCare-AI System Architecture
+# ProductCare AI - System Architecture
 
 ```mermaid
 flowchart TD
-    A[Customer Enquiry] --> B[n8n Enquiry Webhook]
-    B --> C[FastAPI Backend]
-    C --> D[LangGraph Workflow]
 
-    subgraph AI[Multi-Agent AI System]
-        D --> E[Query Classifier - CrewAI]
-        E --> F[RAG Retrieval]
-        F --> G[Support Specialist - CrewAI]
-        G --> H[A2A Client]
-        H --> I[Policy Reviewer - CrewAI]
-        I --> J[Evidence Validation]
-        J --> K{Validation Decision}
-        K -->|PASS| L[Validated Response]
-        K -->|ESCALATE| M[Safe Escalation]
-        L --> N[Pending Human Approval]
-        M --> N
-    end
+    U[Customer / Supervisor] --> UI[Streamlit Dashboard]
 
-    F <--> O[(ChromaDB)]
-    P[PDF Knowledge Base] --> Q[Ollama Embeddings]
-    Q --> O
+    UI --> N[n8n Webhook]
+    N --> API[FastAPI Backend]
+    API --> LG[LangGraph Workflow]
 
-    H <-->|A2A JSON-RPC| R[Independent Policy Specialist]
+    LG --> T[Triage Agent]
+    T --> R[RAG Retrieval]
 
-    E -.-> S[Ollama Gemma3:4b]
-    G -.-> S
-    I -.-> S
-    R -.-> S
+    R <--> C[(ChromaDB)]
+    R --> E[Ollama Embeddings]
+    D[PDF Knowledge Base] --> C
 
-    N --> T[(SQLite Database)]
-    T --> U[Human Supervisor]
+    R --> S[Troubleshooting Agent]
+    S --> A[Independent A2A Policy Specialist]
+    A --> P[Policy Reviewer]
 
-    U --> V[n8n Approval Webhook]
-    V --> W[Record Human Decision]
-    W --> X{Approved?}
+    T -. LLM .-> G[Groq GPT-OSS 120B]
+    S -. LLM .-> G
+    A -. LLM .-> G
+    P -. LLM .-> G
 
-    X -->|No| Y[Reject - No Email]
-    X -->|Yes| Z[Claim Email Delivery]
-    Z --> AA[SMTP Send Email]
+    P --> V[Deterministic Validation]
 
-    AA -->|Success| AB[Record SENT]
-    AA -->|Failure| AC[Record FAILED]
+    V --> Q{Reliable Response?}
 
-    AC --> AD[Retry Email Webhook]
-    AD --> Z
+    Q -->|Yes| PASS[Validated Response]
+    Q -->|No| ESC[Escalation]
 
-    AB --> AE[Customer Email Inbox]
+    PASS --> H[Pending Human Approval]
+    ESC --> H
+
+    H --> DB[(SQLite Database)]
+    H --> REV{Supervisor Decision}
+
+    REV -->|Approve| MAIL[n8n SMTP Email]
+    REV -->|Reject| STOP[No Email Sent]
+
+    MAIL --> CUSTOMER[Customer Inbox]
 ```
+
+## Deployment
+
+Docker Compose runs four services:
+
+- Streamlit frontend
+- FastAPI backend
+- Independent A2A specialist
+- n8n automation
+
+SQLite, ChromaDB and n8n use persistent Docker volumes.
+
+Groq provides cloud LLM inference, while Ollama runs
+on the host machine for document embeddings.
