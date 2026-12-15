@@ -32,7 +32,8 @@ from workflow.validators import (
     detect_refund_conflicts,
     validate_citations,
     remove_duplicate_citations,
-    validate_response_citations
+    validate_response_citations,
+    detect_unsupported_replacement
 )
 
 
@@ -546,6 +547,54 @@ Rules:
 For an escalated enquiry, do not provide unsupported
 instructions or confirm a disputed company policy.
 
+Additional troubleshooting and warranty review rules:
+
+- Verify that every troubleshooting step addresses
+  the actual reported issue.
+
+- Remove Bluetooth or audio troubleshooting steps
+  from charging and physical damage responses
+  unless directly relevant.
+
+- For charging problems, recommend the documented
+  compatible USB-C cable and compatible power source.
+
+- Distinguish immediate inspection from inspection
+  required only after troubleshooting fails.
+
+- Do not introduce warranty information into
+  unrelated customer enquiries.
+
+- Accidental damage is excluded from standard warranty.
+
+- Never promise free replacement for accidental damage.
+
+- Replacement for a manufacturing defect requires
+  verified coverage, inspection and express approval.
+
+- Never claim that replacement is automatic.
+
+- Never guarantee repair availability, cost or success.
+
+- Detect unsupported repair or replacement promises
+  in the original draft.
+
+- Record every detected unsupported promise in
+  the violations list.
+
+- Correct unsupported promises using retrieved
+  warranty evidence.
+
+- If a reliable correction is not possible,
+  return ESCALATE.
+
+- Verify both the relevance and accuracy of citations.
+
+- Include exact PDF filename and page number
+  citations in the final response.
+
+- Do not combine multiple page numbers in one citation.
+
 Keep the final response concise.
 
 PASS does not mean human approval.
@@ -789,6 +838,13 @@ def validate_node(state: SupportState):
                 "A2A specialist detected "
                 "unresolved conflicts."
             )
+
+    # Detect unsupported replacement promises
+    errors.extend(
+        detect_unsupported_replacement(
+            review["final_response"]
+        )
+    )
 
     # Remove duplicate validation errors
 
