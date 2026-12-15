@@ -10,6 +10,7 @@ class SupportState(TypedDict, total=False):
     classification: str
 
     triage: dict
+    diagnosis: dict
 
     evidence: str
     sources: list[str]
