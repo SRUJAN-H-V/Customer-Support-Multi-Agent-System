@@ -21,7 +21,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ 'http://host.docker.internal:8000/enquiries/' + $json.body.enquiry_id + '/decision' }}",
+        "url": "={{ 'http://api:8000/enquiries/' + $json.body.enquiry_id + '/decision' }}",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -87,7 +87,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ 'http://host.docker.internal:8000/enquiries/' + $json.enquiry_id + '/email/claim' }}",
+        "url": "={{ 'http://api:8000/enquiries/' + $json.enquiry_id + '/email/claim' }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -128,7 +128,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ 'http://host.docker.internal:8000/enquiries/' + $('Claim Email Delivery').first().json.enquiry_id + '/email/status' }}",
+        "url": "={{ 'http://api:8000/enquiries/' + $('Claim Email Delivery').first().json.enquiry_id + '/email/status' }}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "{\n    \"status\": \"SENT\"\n}",
@@ -146,7 +146,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ 'http://host.docker.internal:8000/enquiries/' + $('Claim Email Delivery').first().json.enquiry_id + '/email/status' }}",
+        "url": "={{ 'http://api:8000/enquiries/' + $('Claim Email Delivery').first().json.enquiry_id + '/email/status' }}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "{\n    \"status\": \"FAILED\"\n}",
