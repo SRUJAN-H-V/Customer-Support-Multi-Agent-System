@@ -788,6 +788,243 @@ def overview(rows):
 # ENQUIRY DETAILS
 # ============================================================
 
+def diagnostic_report(state):
+
+    triage = state.get("triage") or {}
+    diagnosis = state.get("diagnosis") or {}
+
+    if not isinstance(triage, dict):
+        triage = {}
+
+    if not isinstance(diagnosis, dict):
+        diagnosis = {}
+
+    if not triage and not diagnosis:
+
+        st.caption(
+            "No structured diagnostic report is available "
+            "for this enquiry."
+        )
+
+        return
+
+    st.markdown("### Product diagnostic report")
+
+    with st.container(border=True):
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+
+            st.caption("Product")
+            st.write(
+                triage.get("product", "Not specified")
+            )
+
+            st.caption("Issue type")
+            st.write(
+                str(
+                    triage.get("issue_type", "Unknown")
+                ).replace("_", " ").title()
+            )
+
+        with col2:
+
+            st.caption("Severity")
+            severity = triage.get("severity", "UNKNOWN")
+
+            if severity == "HIGH":
+                st.error("HIGH")
+            elif severity == "MEDIUM":
+                st.warning("MEDIUM")
+            elif severity == "LOW":
+                st.success("LOW")
+            else:
+                st.info(str(severity))
+
+            st.caption("Resolution status")
+
+            st.write(
+                str(
+                    diagnosis.get(
+                        "resolution_status",
+                        "Not available"
+                    )
+                ).replace("_", " ").title()
+            )
+
+        st.markdown("**Reported symptoms**")
+
+        symptoms = triage.get("symptoms") or []
+
+        if symptoms:
+
+            for symptom in symptoms:
+                st.text(str(symptom))
+
+        else:
+
+            st.caption("No physical or functional symptoms reported.")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+
+            st.caption("Warranty requested")
+
+            st.write(
+                "Yes" if triage.get(
+                    "warranty_requested"
+                ) else "No"
+            )
+
+        with col2:
+
+            st.caption("Replacement requested")
+
+            st.write(
+                "Yes" if triage.get(
+                    "replacement_requested"
+                ) else "No"
+            )
+
+    if not diagnosis:
+        return
+
+    with st.expander(
+        "Troubleshooting and warranty assessment",
+        expanded=True
+    ):
+
+        text_block(
+            "Issue summary",
+            diagnosis.get("issue_summary")
+        )
+
+        st.markdown("**Possible causes**")
+
+        causes = diagnosis.get("possible_causes") or []
+
+        if causes:
+
+            for cause in causes:
+                st.text(str(cause))
+
+        else:
+
+            st.caption("No supported technical cause established.")
+
+        st.markdown("**Recommended troubleshooting steps**")
+
+        steps = diagnosis.get(
+            "troubleshooting_steps"
+        ) or []
+
+        if steps:
+
+            for index, step in enumerate(steps, 1):
+                st.text(f"{index}. {step}")
+
+        else:
+
+            st.caption("No troubleshooting steps recorded.")
+
+        text_block(
+            "Warranty assessment",
+            diagnosis.get("warranty_assessment")
+        )
+
+        if diagnosis.get("inspection_required"):
+
+            st.warning(
+                "Inspection indicated by the AI diagnostic report. "
+                "Check policy findings for applicable conditions."
+            )
+
+        st.markdown("**Diagnostic citations**")
+
+        citations = diagnosis.get("citations") or []
+
+        if citations:
+
+            for citation in citations:
+                st.text(str(citation))
+
+        else:
+
+            st.caption("No diagnostic citations recorded.")
+
+        st.caption(
+            "This is the initial AI diagnostic report. "
+            "It may contain inaccuracies and is not the "
+            "approved customer response."
+        )
+
+
+def response_comparison(state):
+
+    review = state.get("review") or {}
+
+    if not isinstance(review, dict):
+        review = {}
+
+    draft = state.get("draft_response")
+    corrected = review.get("final_response")
+
+    if not draft and not corrected:
+        return
+
+    st.markdown("### Response verification")
+
+    left, right = st.columns(2)
+
+    with left:
+
+        with st.container(border=True):
+
+            st.markdown("**Original AI draft**")
+
+            st.text(
+                str(draft or "Not available")
+            )
+
+            st.caption("Before policy review")
+
+    with right:
+
+        with st.container(border=True):
+
+            st.markdown("**Policy-reviewed response**")
+
+            st.text(
+                str(corrected or "Not available")
+            )
+
+            st.caption(
+                "Reviewer output, subject to final validation"
+            )
+
+    violations = review.get("violations") or []
+
+    if violations:
+
+        st.markdown("**Policy violations and reviewer findings**")
+
+        for violation in violations:
+
+            st.warning(str(violation))
+
+    else:
+
+        st.caption("No policy violations recorded.")
+
+    st.caption(
+        "The prepared response displayed above is the final "
+        "workflow output. Reviewer output is not automatically "
+        "approved for email delivery."
+    )
+
+
 def details(item):
 
     state = snapshot(item)
@@ -885,6 +1122,10 @@ def details(item):
             "the prepared response."
         )
 
+    diagnostic_report(state)
+
+    response_comparison(state)
+
     tabs = st.tabs([
         "Evidence & citations",
         "Policy & A2A",
@@ -933,7 +1174,7 @@ def details(item):
     with tabs[1]:
 
         text_block(
-            "Support specialist draft",
+            "Troubleshooting Agent draft",
             state.get("draft_response")
         )
 
@@ -1029,7 +1270,7 @@ def new_enquiry():
 
                 st.caption(
                     "Category is assigned automatically "
-                    "by the Query Classifier."
+                    "by the Triage Agent."
                 )
 
                 query = st.text_area(
@@ -1136,8 +1377,8 @@ def new_enquiry():
             stages = [
 
                 (
-                    "Query classification",
-                    "Identify the support category"
+                    "Product triage",
+                    "Identify product, symptoms and severity"
                 ),
 
                 (
@@ -1146,8 +1387,8 @@ def new_enquiry():
                 ),
 
                 (
-                    "Support specialist",
-                    "Prepare a grounded draft"
+                    "Troubleshooting Agent",
+                    "Generate diagnosis and troubleshooting steps"
                 ),
 
                 (
